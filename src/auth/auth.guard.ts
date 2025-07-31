@@ -1,11 +1,47 @@
 import { CanActivate, ExecutionContext, Injectable } from "@nestjs/common";
-import { Observable } from "rxjs";
+import { ConfigService } from "@nestjs/config";
+import { Reflector } from "@nestjs/core";
+import { JwtService } from "@nestjs/jwt";
+
+import { Request } from "express";
+
+import { AuthRole } from "./roles.enum";
+import { ROLES_KEY } from "./authorization.decorator";
+
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-    canActivate(
-        context: ExecutionContext,
-    ): boolean | Promise<boolean> | Observable<boolean> {
-        return true;
+    constructor(
+        private readonly configService: ConfigService,
+        private readonly reflector: Reflector,
+        private readonly jwtService: JwtService,
+    ) {
+    }
+
+    async canActivate(context: ExecutionContext): Promise<boolean> {
+        const httpContext = context.switchToHttp();
+        const token = httpContext.getRequest<Request>().headers["x-access-token"];
+        if(Array.isArray(token) || token === undefined) {
+            return false;
+        }
+
+        const requiredRoles = this.reflector.getAllAndOverride<AuthRole[]>(ROLES_KEY, [
+            context.getHandler(),
+            context.getClass(),
+        ]);
+
+        let secretTokens: string[];
+        if(requiredRoles && requiredRoles.length === 1 && requiredRoles[0] === AuthRole.ADMIN) {
+            secretTokens = [this.configService.getOrThrow<string>("ADMIN_TOKEN")];
+        } else {
+            secretTokens = [
+                this.configService.getOrThrow<string>("ADMIN_TOKEN"),
+                this.configService.getOrThrow<string>("SECRET_TOKEN"),
+            ];
+        }
+
+        return Promise.any(secretTokens.map((secret) => this.jwtService.verifyAsync(token, {
+            secret
+        })));
     }
 }

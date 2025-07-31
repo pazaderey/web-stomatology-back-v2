@@ -1,0 +1,26 @@
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { MailerService } from "@nestjs-modules/mailer";
+
+
+@Injectable()
+export class EmailService {
+
+    constructor(
+        private readonly mailerService: MailerService,
+        private readonly configService: ConfigService,
+    ) {}
+
+    public async send(to: string, login: string, password: string): Promise<any> {
+        return await this.mailerService.sendMail({
+            from: this.configService.get<string>("EMAIL_USER"),
+            to,
+            subject: "Dent.io Invitation",
+            template: "invite.ejs",
+            context: {
+                login,
+                password
+            }
+        });
+    }
+}
