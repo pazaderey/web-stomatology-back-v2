@@ -4,42 +4,50 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MailerModule } from "@nestjs-modules/mailer";
 import { EjsAdapter } from "@nestjs-modules/mailer/dist/adapters/ejs.adapter";
 import { OAuth2Client } from "google-auth-library";
+import { EmailService } from "./email.service";
 
 
 @Module({
-    imports: [ConfigModule, MailerModule.forRootAsync({
-        imports: [ConfigService],
-        useFactory: async (configService: ConfigService) => {
-            const clientId = configService.get<string>("CLIENT_ID")
-            const clientSecret = configService.get<string>("CLIENT_SECRET");
+    imports: [
+        ConfigModule.forRoot({
+            envFilePath: "../.env",
+        }),
+        MailerModule.forRootAsync({
+            imports: [ConfigService],
+            useFactory: async (configService: ConfigService) => {
+                const clientId = configService.get<string>("CLIENT_ID");
+                const clientSecret = configService.get<string>("CLIENT_SECRET");
 
-            const oAuth2Client = new OAuth2Client({
-                clientId,
-                clientSecret,
-                redirectUri: configService.get<string>("REDIRECT_URI"),
-            });
+                const oAuth2Client = new OAuth2Client({
+                    clientId,
+                    clientSecret,
+                    redirectUri: configService.get<string>("REDIRECT_URI"),
+                });
 
-            return {
-                transport: {
-                    service: "gmail",
-                    auth: {
+                return {
+                    transport: {
                         service: "gmail",
                         auth: {
-                            type: "OAUTH2",
-                            user: configService.get<string>("EMAIL_USER"),
-                            clientId,
-                            clientSecret,
-                            refreshToken: configService.get<string>("REFRESH_TOKEN"),
-                            accessToken: await oAuth2Client.getAccessToken().then((t) => t.token),
+                            service: "gmail",
+                            auth: {
+                                type: "OAUTH2",
+                                user: configService.get<string>("EMAIL_USER"),
+                                clientId,
+                                clientSecret,
+                                refreshToken: configService.get<string>("REFRESH_TOKEN"),
+                                accessToken: await oAuth2Client.getAccessToken().then((t) => t.token),
+                            },
                         },
-                    }
-                },
-                template: {
-                    dir: path.join(process.cwd(), "src", "email", "templates"),
-                    adapter: new EjsAdapter(),
-                },
-            }
-        },
-    })],
+                    },
+                    template: {
+                        dir: path.join(process.cwd(), "src", "email", "templates"),
+                        adapter: new EjsAdapter(),
+                    },
+                };
+            },
+        })
+    ],
+    exports: [EmailService]
 })
-export class EmailModule {}
+export class EmailModule {
+}

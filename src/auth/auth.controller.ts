@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, HttpCode, HttpStatus, Post, Query, UnauthorizedException } from "@nestjs/common";
 
 import { AuthService } from "./auth.service";
 import { Authorization } from "./authorization.decorator";
@@ -23,7 +23,7 @@ export class AuthController {
     @HttpCode(HttpStatus.OK)
     @Authorization()
     @Post("invite")
-    async invite(): Promise<void> {
-
+    async invite(@Query("email") email: string): Promise<void> {
+        return await this.authService.invite(email);
     }
 }

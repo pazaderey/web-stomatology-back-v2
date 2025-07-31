@@ -1,0 +1,57 @@
+import {
+    Body,
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    NotFoundException,
+    Patch, Post,
+    Query, UnprocessableEntityException,
+} from "@nestjs/common";
+import { UpdateUserDto } from "./dto/update-user.dto";
+import { Authorization, AuthRole } from "../auth";
+import { UserDto } from "./dto/user.dto";
+import { UserService } from "./user.service";
+import { NonNullQueryPipe } from "../pipes";
+
+
+@Controller("user")
+export class UserController {
+
+    constructor(private readonly userService: UserService) {
+    }
+
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Patch()
+    async save(@Body() user: UpdateUserDto): Promise<void> {
+
+    }
+
+    @Authorization()
+    @Get()
+    async getUser(@Query("login", new NonNullQueryPipe("login")) login: string): Promise<UserDto> {
+        const user = await this.userService.getByLogin(login);
+        if(!user) {
+            throw new NotFoundException();
+        }
+
+        return user as UserDto;
+    }
+
+    @Authorization()
+    @Get("info")
+    async getInfo(@Query("login", new NonNullQueryPipe("login")) login: string): Promise<any> {
+
+    }
+
+    @Authorization(AuthRole.ADMIN)
+    @Post()
+    async createUser(@Query("login", new NonNullQueryPipe("login")) login: string): Promise<string> {
+        const result = await this.userService.create(login);
+        if(!result) {
+            throw new UnprocessableEntityException();
+        }
+
+        return result;
+    }
+}
