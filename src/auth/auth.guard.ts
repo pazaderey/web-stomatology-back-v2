@@ -3,8 +3,6 @@ import { ConfigService } from "@nestjs/config";
 import { Reflector } from "@nestjs/core";
 import { JwtService } from "@nestjs/jwt";
 
-import { Request } from "express";
-
 import { AuthRole } from "./roles.enum";
 import { ROLES_KEY } from "./authorization.decorator";
 
@@ -20,7 +18,7 @@ export class AuthGuard implements CanActivate {
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const httpContext = context.switchToHttp();
-        const token = httpContext.getRequest<Request>().headers["x-access-token"];
+        const token = httpContext.getRequest().headers["x-access-token"];
         if(Array.isArray(token) || token === undefined) {
             return false;
         }
@@ -40,8 +38,11 @@ export class AuthGuard implements CanActivate {
             ];
         }
 
-        return Promise.any(secretTokens.map((secret) => this.jwtService.verifyAsync(token, {
+        const payload = await Promise.any(secretTokens.map((secret) => this.jwtService.verifyAsync(token, {
             secret
         })));
+
+        httpContext.getRequest()["username"] = payload.sub;
+        return true;
     }
 }

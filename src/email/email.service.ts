@@ -11,7 +11,11 @@ export class EmailService {
         private readonly configService: ConfigService,
     ) {}
 
-    public async send(to: string, login: string, password: string): Promise<any> {
+    public async send(
+        to: string,
+        login: string,
+        password: string
+    ): Promise<any> {
         return await this.mailerService.sendMail({
             from: this.configService.get<string>("EMAIL_USER"),
             to,

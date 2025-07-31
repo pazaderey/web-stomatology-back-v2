@@ -1,13 +1,17 @@
 import {
     Body,
     Controller,
+    Delete, ForbiddenException,
     Get,
     HttpCode,
     HttpStatus,
     NotFoundException,
-    Patch, Post,
-    Query, UnprocessableEntityException,
+    Patch,
+    Post,
+    Query, Req,
+    UnprocessableEntityException,
 } from "@nestjs/common";
+
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { Authorization, AuthRole } from "../auth";
 import { UserDto } from "./dto/user.dto";
@@ -53,5 +57,16 @@ export class UserController {
         }
 
         return result;
+    }
+
+    @Authorization(AuthRole.USER)
+    @Delete()
+    async deleteUser(@Query("login", new NonNullQueryPipe("login")) login: string, @Req() req: any): Promise<void> {
+        const username = req.username;
+        if(!username || username !== login) {
+            throw new ForbiddenException();
+        }
+
+        return this.userService.deleteUser(username);
     }
 }

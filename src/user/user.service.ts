@@ -48,6 +48,14 @@ export class UserService {
         return passwords[0];
     }
 
+    public async deleteUser(login: string): Promise<void> {
+        await this.userModel.deleteOne({ login });
+    }
+
+    public async verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
+        return bcrypt.compare(password, hashedPassword);
+    }
+
     private async generatePassword(password?: string): Promise<[raw: string, hashed: string]> {
         if(!password) {
             password = crypto.randomBytes(16).toString("hex");

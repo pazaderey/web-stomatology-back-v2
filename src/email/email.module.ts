@@ -8,6 +8,7 @@ import { EmailService } from "./email.service";
 
 
 @Module({
+    exports: [EmailService],
     imports: [
         ConfigModule.forRoot({
             envFilePath: "../.env",
@@ -47,7 +48,6 @@ import { EmailService } from "./email.service";
             },
         })
     ],
-    exports: [EmailService]
 })
 export class EmailModule {
 }

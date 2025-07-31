@@ -1,1 +1,1 @@
-export {NonNullQueryPipe} from "./non-null-query-pipe.service";
+export {NonNullQueryPipe} from "./non-null-query.pipe";

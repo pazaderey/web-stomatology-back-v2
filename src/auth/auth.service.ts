@@ -1,7 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import { EmailService } from "../email/email.service";
+import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
+
+import { EmailService } from "../email/email.service";
+import { UserService } from "../user/user.service";
 
 @Injectable()
 export class AuthService {
@@ -10,20 +12,39 @@ export class AuthService {
         private readonly emailService: EmailService,
         private readonly configService: ConfigService,
         private readonly jwtService: JwtService,
+        private readonly userService: UserService,
     ) {
     }
 
     public async login(username: string, password: string): Promise<string> {
+        const user = await this.userService.getByLogin(username);
+        if(!user) {
+            throw new NotFoundException();
+        }
+
+        const result = await this.userService.verifyPassword(password, user.password);
+        if(!result) {
+            throw new ForbiddenException();
+        }
+
+        return this.generateToken(user.login);
     }
 
     public async invite(email: string): Promise<void> {
         let login = email.toLowerCase().split('@')[0];
+        let userPassword = await this.userService.create(login);
 
-        return await this.emailService.send(email, login)
+        if(userPassword === null) {
+            const userCount = await this.userService.getCount(login);
+            login = login + `_${userCount + 1}`;
+            userPassword = await this.userService.create(login);
+        }
+
+        return await this.emailService.send(email, login, userPassword!);
     }
 
     private async generateToken(username: string): Promise<string> {
-        const payload = { userLogin: username };
+        const payload = { sub: username };
 
         const secret =
             username === this.configService.getOrThrow("ADMIN_LOGIN")
