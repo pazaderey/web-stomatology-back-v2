@@ -7,18 +7,9 @@ import { EmailModule } from "../email/email.module";
 import { UserModule } from "../user/user.module";
 import { AuthGuard } from "./auth.guard";
 
-
 @Module({
     providers: [AuthService, AuthGuard],
     controllers: [AuthController],
-    imports: [
-        ConfigModule.forRoot({
-            envFilePath: "../.env",
-        }),
-        JwtModule,
-        EmailModule,
-        UserModule
-    ],
+    imports: [ConfigModule, JwtModule, EmailModule, UserModule],
 })
-export class AuthModule {
-}
+export class AuthModule {}

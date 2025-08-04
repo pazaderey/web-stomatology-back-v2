@@ -6,31 +6,35 @@ import { JwtService } from "@nestjs/jwt";
 import { AuthRole } from "./roles.enum";
 import { ROLES_KEY } from "./authorization.decorator";
 
-
 @Injectable()
 export class AuthGuard implements CanActivate {
     constructor(
         private readonly configService: ConfigService,
         private readonly reflector: Reflector,
         private readonly jwtService: JwtService,
-    ) {
-    }
+    ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
         const httpContext = context.switchToHttp();
         const token = httpContext.getRequest().headers["x-access-token"];
-        if(Array.isArray(token) || token === undefined) {
+        if (Array.isArray(token) || token === undefined) {
             return false;
         }
 
-        const requiredRoles = this.reflector.getAllAndOverride<AuthRole[]>(ROLES_KEY, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
+        const requiredRoles = this.reflector.getAllAndOverride<AuthRole[]>(
+            ROLES_KEY,
+            [context.getHandler(), context.getClass()],
+        );
 
         let secretTokens: string[];
-        if(requiredRoles && requiredRoles.length === 1 && requiredRoles[0] === AuthRole.ADMIN) {
-            secretTokens = [this.configService.getOrThrow<string>("ADMIN_TOKEN")];
+        if (
+            requiredRoles &&
+            requiredRoles.length === 1 &&
+            requiredRoles[0] === AuthRole.ADMIN
+        ) {
+            secretTokens = [
+                this.configService.getOrThrow<string>("ADMIN_TOKEN"),
+            ];
         } else {
             secretTokens = [
                 this.configService.getOrThrow<string>("ADMIN_TOKEN"),
@@ -38,9 +42,13 @@ export class AuthGuard implements CanActivate {
             ];
         }
 
-        const payload = await Promise.any(secretTokens.map((secret) => this.jwtService.verifyAsync(token, {
-            secret
-        })));
+        const payload = await Promise.any(
+            secretTokens.map((secret) =>
+                this.jwtService.verifyAsync(token, {
+                    secret,
+                }),
+            ),
+        );
 
         httpContext.getRequest()["username"] = payload.sub;
         return true;

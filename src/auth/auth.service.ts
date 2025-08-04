@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+    ForbiddenException,
+    Injectable,
+    NotFoundException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 
@@ -7,23 +11,24 @@ import { UserService } from "../user/user.service";
 
 @Injectable()
 export class AuthService {
-
     constructor(
         private readonly emailService: EmailService,
         private readonly configService: ConfigService,
         private readonly jwtService: JwtService,
         private readonly userService: UserService,
-    ) {
-    }
+    ) {}
 
     public async login(username: string, password: string): Promise<string> {
         const user = await this.userService.getByLogin(username);
-        if(!user) {
+        if (!user) {
             throw new NotFoundException();
         }
 
-        const result = await this.userService.verifyPassword(password, user.password);
-        if(!result) {
+        const result = await this.userService.verifyPassword(
+            password,
+            user.password,
+        );
+        if (!result) {
             throw new ForbiddenException();
         }
 
@@ -31,16 +36,20 @@ export class AuthService {
     }
 
     public async invite(email: string): Promise<void> {
-        let login = email.toLowerCase().split('@')[0];
-        let userPassword = await this.userService.create(login);
+        let login = email.toLowerCase().split("@")[0];
+        let userPassword = await this.userService.create(login, undefined);
 
-        if(userPassword === null) {
+        if (userPassword === null) {
             const userCount = await this.userService.getCount(login);
             login = login + `_${userCount + 1}`;
-            userPassword = await this.userService.create(login);
+            userPassword = await this.userService.create(login, undefined);
         }
 
-        return await this.emailService.send(email, login, userPassword!);
+        return await this.emailService.sendInvitation(
+            email,
+            login,
+            userPassword!,
+        );
     }
 
     private async generateToken(username: string): Promise<string> {
