@@ -1,0 +1,34 @@
+import { Module } from "@nestjs/common";
+import { HttpModule } from "@nestjs/axios";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { MongooseModule } from "@nestjs/mongoose";
+
+import { DetectionService } from "./detection.service";
+import { DetectionController } from "./detection.controller";
+import { UserModule } from "../user/user.module";
+
+
+@Module({
+    imports: [
+        UserModule,
+        HttpModule.registerAsync({
+            imports: [ConfigModule],
+            inject: [ConfigService],
+            useFactory: (configService: ConfigService) => {
+                const protocol = configService.getOrThrow("DETECTION_SECURE") ? "https" : "http";
+                const host = configService.getOrThrow<string>("DETECTION_HOST");
+                const port = configService.getOrThrow<string>("DETECTION_PORT");
+
+                return {
+                    baseURL: `${protocol}://${host}:${port}`,
+                    timeout: 3000,
+                }
+            }
+        }),
+        MongooseModule
+    ],
+    providers: [DetectionService],
+    controllers: [DetectionController],
+})
+export class DetectionModule {
+}

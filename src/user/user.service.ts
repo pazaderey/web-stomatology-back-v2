@@ -2,12 +2,12 @@ import * as crypto from "node:crypto";
 
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import * as bcrypt from "bcrypt";
 
 import { User } from "./schema/user.schema";
 import { UserDetection } from "./schema/user-detection.schema";
-import { InjectModel } from "@nestjs/mongoose";
 
 @Injectable()
 export class UserService implements OnModuleInit {

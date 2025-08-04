@@ -17,10 +17,8 @@ export class UserDetection {
     @Prop({ required: true })
     imageHash: string;
 
-    @Prop({ required: true })
     detectedImage: Buffer;
 
-    @Prop({ required: true })
     detectedImageHash: string;
 }
 
