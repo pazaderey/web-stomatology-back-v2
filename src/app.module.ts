@@ -13,6 +13,7 @@ import { NonNullQueryPipe } from "./pipes/non-null-query.pipe";
 import { MongooseModule } from "@nestjs/mongoose";
 import { DetectionController } from './detection/detection.controller';
 import { DetectionModule } from './detection/detection.module';
+import { ArticleModule } from './article/article.module';
 
 @Module({
     imports: [
@@ -78,6 +79,7 @@ import { DetectionModule } from './detection/detection.module';
         AuthModule,
         UserModule,
         DetectionModule,
+        ArticleModule,
     ],
 })
 export class AppModule {}

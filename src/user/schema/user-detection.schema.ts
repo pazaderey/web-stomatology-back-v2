@@ -1,11 +1,12 @@
-import * as mongoose from "mongoose";
+import { Types } from "mongoose";
 
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { User } from "./user.schema";
 
+
 @Schema()
 export class UserDetection {
-    @Prop({ type: mongoose.Schema.Types.ObjectId, ref: "User" })
+    @Prop({ type: Types.ObjectId, ref: "User" })
     user: User;
 
     @Prop({ required: true })
@@ -17,8 +18,10 @@ export class UserDetection {
     @Prop({ required: true })
     imageHash: string;
 
+    @Prop()
     detectedImage: Buffer;
 
+    @Prop()
     detectedImageHash: string;
 }
 
