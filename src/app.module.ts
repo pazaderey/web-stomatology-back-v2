@@ -14,6 +14,7 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { DetectionController } from './detection/detection.controller';
 import { DetectionModule } from './detection/detection.module';
 import { ArticleModule } from './article/article.module';
+import { ReviewModule } from './review/review.module';
 
 @Module({
     imports: [
@@ -80,6 +81,7 @@ import { ArticleModule } from './article/article.module';
         UserModule,
         DetectionModule,
         ArticleModule,
+        ReviewModule,
     ],
 })
 export class AppModule {}
