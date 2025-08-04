@@ -19,4 +19,6 @@ export interface AppConfig {
     DETECTION_SECURE: string;
     DETECTION_HOST: string;
     DETECTION_PORT: string;
+
+    MODE: "debug" | "prod";
 }

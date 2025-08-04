@@ -43,6 +43,13 @@ export class ArticleController {
         return this.articleService.addArticle(article);
     }
 
+    @Post("all")
+    async addMany(@Body() articles: ArticleDto[]): Promise<string[]> {
+        return Promise.all(articles.map((a) => {
+            return this.articleService.addArticle(a);
+        }));
+    }
+
     @Authorization(AuthRole.ADMIN)
     @Delete(":id")
     async deleteOnd(@Param("id") id: string): Promise<void> {
