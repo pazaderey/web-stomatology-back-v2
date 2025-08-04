@@ -8,6 +8,7 @@ import * as bcrypt from "bcrypt";
 
 import { User } from "./schema/user.schema";
 import { UserDetection } from "./schema/user-detection.schema";
+import { AppConfig } from "../app.config";
 
 @Injectable()
 export class UserService implements OnModuleInit {
@@ -15,7 +16,7 @@ export class UserService implements OnModuleInit {
         @InjectModel(User.name) private readonly userModel: Model<User>,
         @InjectModel(UserDetection.name)
         private readonly userDetectionModel: Model<UserDetection>,
-        private readonly configService: ConfigService,
+        private readonly configService: ConfigService<AppConfig>,
     ) {}
 
     public async onModuleInit(): Promise<void> {

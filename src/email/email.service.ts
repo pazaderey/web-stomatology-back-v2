@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { MailerService } from "@nestjs-modules/mailer";
+import { AppConfig } from "../app.config";
 
 @Injectable()
 export class EmailService {
     constructor(
         private readonly mailerService: MailerService,
-        private readonly configService: ConfigService,
+        private readonly configService: ConfigService<AppConfig>,
     ) {}
 
     public async sendInvitation(

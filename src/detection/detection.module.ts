@@ -7,6 +7,7 @@ import { DetectionService } from "./detection.service";
 import { DetectionController } from "./detection.controller";
 import { UserModule } from "../user/user.module";
 import { UserDetection, UserDetectionSchema } from "../user/schema/user-detection.schema";
+import { AppConfig } from "../app.config";
 
 
 @Module({
@@ -15,7 +16,7 @@ import { UserDetection, UserDetectionSchema } from "../user/schema/user-detectio
         HttpModule.registerAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
-            useFactory: (configService: ConfigService) => {
+            useFactory: (configService: ConfigService<AppConfig>) => {
                 const protocol = configService.getOrThrow("DETECTION_SECURE") ? "https" : "http";
                 const host = configService.getOrThrow<string>("DETECTION_HOST");
                 const port = configService.getOrThrow<string>("DETECTION_PORT");

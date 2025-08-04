@@ -8,12 +8,13 @@ import { JwtService } from "@nestjs/jwt";
 
 import { EmailService } from "../email/email.service";
 import { UserService } from "../user/user.service";
+import { AppConfig } from "../app.config";
 
 @Injectable()
 export class AuthService {
     constructor(
         private readonly emailService: EmailService,
-        private readonly configService: ConfigService,
+        private readonly configService: ConfigService<AppConfig>,
         private readonly jwtService: JwtService,
         private readonly userService: UserService,
     ) {}

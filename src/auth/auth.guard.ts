@@ -5,11 +5,12 @@ import { JwtService } from "@nestjs/jwt";
 
 import { AuthRole } from "./roles.enum";
 import { ROLES_KEY } from "./authorization.decorator";
+import { AppConfig } from "../app.config";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
     constructor(
-        private readonly configService: ConfigService,
+        private readonly configService: ConfigService<AppConfig>,
         private readonly reflector: Reflector,
         private readonly jwtService: JwtService,
     ) {}

@@ -9,12 +9,11 @@ import { OAuth2Client } from "google-auth-library";
 
 import { AuthModule } from "./auth/auth.module";
 import { UserModule } from "./user/user.module";
-import { NonNullQueryPipe } from "./pipes/non-null-query.pipe";
 import { MongooseModule } from "@nestjs/mongoose";
-import { DetectionController } from './detection/detection.controller';
 import { DetectionModule } from './detection/detection.module';
 import { ArticleModule } from './article/article.module';
 import { ReviewModule } from './review/review.module';
+import { AppConfig } from "./app.config";
 
 @Module({
     imports: [
@@ -25,7 +24,7 @@ import { ReviewModule } from './review/review.module';
         MailerModule.forRootAsync({
             imports: [ConfigModule],
             inject: [ConfigService],
-            useFactory: async (configService: ConfigService) => {
+            useFactory: async (configService: ConfigService<AppConfig>) => {
                 const clientId = configService.get<string>("CLIENT_ID");
                 const clientSecret = configService.get<string>("CLIENT_SECRET");
 
