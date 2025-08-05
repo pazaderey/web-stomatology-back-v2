@@ -1,18 +1,29 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ArticleService } from './article.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { getModelToken } from "@nestjs/mongoose";
 
-describe('ArticleService', () => {
-  let service: ArticleService;
+import { ArticleService } from "./article.service";
+import { Article } from "./schema/article.schema";
+import { MockArticleModel } from "./__mocks__/article.model.mock";
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [ArticleService],
-    }).compile();
 
-    service = module.get<ArticleService>(ArticleService);
-  });
+describe("ArticleService", () => {
+    let service: ArticleService;
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
-  });
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                ArticleService,
+                {
+                    provide: getModelToken(Article.name),
+                    useValue: MockArticleModel
+                }
+            ],
+        }).compile();
+
+        service = module.get<ArticleService>(ArticleService);
+    });
+
+    it("should be defined", () => {
+        expect(service).toBeDefined();
+    });
 });

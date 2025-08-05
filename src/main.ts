@@ -1,11 +1,17 @@
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "./app.module";
+import { ConfigService } from "@nestjs/config";
+
 import { AuthGuard } from "./auth/auth.guard";
+import { AppModule } from "./app.module";
+import { AppConfig } from "./app.config";
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule);
+
     const authGuard: AuthGuard = app.get(AuthGuard);
     app.useGlobalGuards(authGuard);
-    await app.listen(process.env.PORT ?? 3000);
+
+    const configService: ConfigService<AppConfig> = app.get(ConfigService);
+    await app.listen(configService.get("PORT") ?? 3000);
 }
 bootstrap();

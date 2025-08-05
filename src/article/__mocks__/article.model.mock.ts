@@ -1,4 +1,5 @@
 import * as fs from "node:fs";
+import * as path from "node:path";
 
 import { Article } from "../schema/article.schema";
 
@@ -14,7 +15,9 @@ export function MockArticleModel(article: Article) {
     }
 }
 
-MockArticleModel.data = JSON.parse(fs.readFileSync("__mockdata__.json", "utf8")) as (Article & { id: string })[];
+MockArticleModel.data = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), "src", "article", "__mocks__", "__mockdata__.json"), "utf8")
+) as (Article & { id: string })[];
 
 MockArticleModel.find = async (): Promise<Article[]> => {
     return MockArticleModel.data;
