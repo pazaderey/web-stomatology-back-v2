@@ -1,6 +1,6 @@
 import {
     ForbiddenException,
-    Injectable,
+    Injectable, Logger,
     NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -12,6 +12,8 @@ import { AppConfig } from "../app.config";
 
 @Injectable()
 export class AuthService {
+    private readonly logger = new Logger(AuthService.name);
+
     constructor(
         private readonly emailService: EmailService,
         private readonly configService: ConfigService<AppConfig>,
@@ -20,6 +22,7 @@ export class AuthService {
     ) {}
 
     public async login(username: string, password: string): Promise<string> {
+        this.logger.debug("AuthService.login() with login: " + username);
         const user = await this.userService.getByLogin(username);
         if (!user) {
             throw new NotFoundException();
@@ -37,6 +40,8 @@ export class AuthService {
     }
 
     public async invite(email: string): Promise<void> {
+        this.logger.debug("AuthService.invite() with email: " + email);
+
         let login = email.toLowerCase().split("@")[0];
         let userPassword = await this.userService.create(login, undefined);
 
@@ -54,6 +59,8 @@ export class AuthService {
     }
 
     private async generateToken(username: string): Promise<string> {
+        this.logger.debug("AuthService.generateToken() with username: " + username);
+
         const payload = { sub: username };
 
         const secret =

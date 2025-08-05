@@ -1,10 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { MailerService } from "@nestjs-modules/mailer";
 import { AppConfig } from "../app.config";
 
 @Injectable()
 export class EmailService {
+    private readonly logger = new Logger(EmailService.name);
+
     constructor(
         private readonly mailerService: MailerService,
         private readonly configService: ConfigService<AppConfig>,
@@ -24,6 +26,6 @@ export class EmailService {
                 login,
                 password,
             },
-        });
+        }).then(() => this.logger.debug("EmailService.sendInvitation() sent to: " + to));
     }
 }

@@ -8,10 +8,12 @@ export function MockArticleModel(article: Article) {
 
     this.save = () => {
         const id = crypto.randomUUID();
-        MockArticleModel.data.push({
+        const withId = {
             ...article,
             id,
-        });
+        };
+        MockArticleModel.data.push(withId);
+        return withId;
     }
 }
 
@@ -20,11 +22,21 @@ MockArticleModel.data = JSON.parse(
 ) as (Article & { id: string })[];
 
 MockArticleModel.find = async (): Promise<Article[]> => {
-    return MockArticleModel.data;
+    return MockArticleModel.data.map(removeId);
 };
 
 MockArticleModel.findById = async (id: string): Promise<Article | null> => {
-    return MockArticleModel.data.find((article) => article.id === id) || null;
+    const found = MockArticleModel.data.findIndex((article) => article.id === id);
+    if(found === -1) {
+        return null;
+    }
+
+    return {
+        ...removeId(MockArticleModel.data[found]),
+        save: function() {
+            MockArticleModel.data[found] = this;
+        },
+    }
 };
 
 MockArticleModel.deleteOne = async (opts: { _id: string }): Promise<void> => {
@@ -33,3 +45,9 @@ MockArticleModel.deleteOne = async (opts: { _id: string }): Promise<void> => {
         MockArticleModel.data.splice(foundIndex, 1);
     }
 };
+
+const removeId = (obj: any) => {
+    const copy = structuredClone(obj);
+    Reflect.deleteProperty(copy, "id");
+    return copy;
+}
